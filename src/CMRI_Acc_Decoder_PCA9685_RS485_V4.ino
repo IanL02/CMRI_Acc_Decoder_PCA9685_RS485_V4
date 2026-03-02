@@ -7,6 +7,8 @@
  *
  * The digital outputs can be set to flashing, momentary action or latching.
  *
+ * The hardware is a Arduino Nano
+ * 
  * Connection to PCA9685
  * I2C connection
  *
@@ -210,35 +212,37 @@ void loop() {
           // Get the new state from CMRI
           gAddresses[i].newState = cmri.get_bit(i);
 
-          // Handle flasher logic
-          if (gAddresses[i].isFlasher && gAddresses[i].Status == 1) {
-               // Turn off if on-time expired
-               if (gAddresses[i].onMilli != 0 && gAddresses[i].onMilli < millis()) {
-                    if (gAddresses[i].PCA9685 == 0 && gAddresses[i].isDigital) {
-                         setDigitalOutput(gAddresses[i].outputPin, LOW);
-                    } else if (gAddresses[i].PCA9685 == 0 && !gAddresses[i].isDigital) {
-                         setAnalogOutput(gAddresses[i].outputPin, 0);
-                    } else if (gAddresses[i].PCA9685 == 1) {
-                         setServoPosition(gAddresses[i].servoAddress, gAddresses[i].counterClockwise);
+          // Handle flasher logic - works when ON (Status == 1) and OFF (Status == 0)
+          if (gAddresses[i].isFlasher && gAddresses[i].PCA9685 == 0) {
+               // Flasher is ON - check if we need to turn OFF
+               if (gAddresses[i].Status == 1) {
+                    // Turn off if on-time expired
+                    if (gAddresses[i].onMilli != 0 && gAddresses[i].onMilli < millis()) {
+                         if (gAddresses[i].isDigital) {
+                              setDigitalOutput(gAddresses[i].outputPin, LOW);
+                         } else {
+                              setAnalogOutput(gAddresses[i].outputPin, 0);
+                         }
+                         
+                         gAddresses[i].offMilli = millis() + gAddresses[i].durationMilli;
+                         gAddresses[i].onMilli = 0;
+                         gAddresses[i].output = 0;
                     }
-                    
-                    gAddresses[i].offMilli = millis() + gAddresses[i].durationMilli;
-                    gAddresses[i].onMilli = 0;
-                    gAddresses[i].output = 0;
                }
-               // Turn on if off-time expired
-               else if (gAddresses[i].offMilli != 0 && gAddresses[i].offMilli < millis()) {
-                    if (gAddresses[i].PCA9685 == 0 && gAddresses[i].isDigital) {
-                         setDigitalOutput(gAddresses[i].outputPin, HIGH);
-                    } else if (gAddresses[i].PCA9685 == 0 && !gAddresses[i].isDigital) {
-                         setAnalogOutput(gAddresses[i].outputPin, gAddresses[i].analogValue);
-                    } else if (gAddresses[i].PCA9685 == 1) {
-                         setServoPosition(gAddresses[i].servoAddress, gAddresses[i].clockWise);
+               // Flasher is OFF - check if we need to turn ON
+               else {
+                    // Turn on if off-time expired
+                    if (gAddresses[i].offMilli != 0 && gAddresses[i].offMilli < millis()) {
+                         if (gAddresses[i].isDigital) {
+                              setDigitalOutput(gAddresses[i].outputPin, HIGH);
+                         } else {
+                              setAnalogOutput(gAddresses[i].outputPin, gAddresses[i].analogValue);
+                         }
+                         
+                         gAddresses[i].onMilli = millis() + gAddresses[i].durationMilli;
+                         gAddresses[i].offMilli = 0;
+                         gAddresses[i].output = 1;
                     }
-                    
-                    gAddresses[i].onMilli = millis() + gAddresses[i].durationMilli;
-                    gAddresses[i].offMilli = 0;
-                    gAddresses[i].output = 1;
                }
           }
 

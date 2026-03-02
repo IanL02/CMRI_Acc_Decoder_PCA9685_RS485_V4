@@ -4,12 +4,16 @@
 // Servo pulse width values (in microseconds)
 #define SERVO_MIN_PULSE 500
 #define SERVO_MAX_PULSE 2300
-#define SERVO_NEUTRAL 1500
+#define SERVO_NEUTRAL 1400
 
 // Default servo positions for common configurations
 #define SERVO_POSITION_A 1015
 #define SERVO_POSITION_B 1800
 #define SERVO_POSITION_C 1050
+
+// Device type constants
+#define DEVICE_TYPE_ARDUINO 0
+#define DEVICE_TYPE_PCA9685 1
 
 // Device configuration constants
 #define MAX_DEVICES 26
@@ -26,5 +30,8 @@
 
 // Software version
 #define SOFTWARE_VERSION "4.0"
+
+// Hardware Device
+#define HARDWARE_DEVICE "Arduino Nano"
 
 #endif // DECODER_CONSTANTS_H

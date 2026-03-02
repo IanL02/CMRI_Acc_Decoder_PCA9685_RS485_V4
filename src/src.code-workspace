@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"name": "CMRI_Acc_Decoder_PCA9685_RS485_V4",
+			"path": ".."
+		}
+	],
+	"settings": {}
+}
